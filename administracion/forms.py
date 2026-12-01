@@ -55,20 +55,27 @@ class ActualizarFuncionarioForm(forms.ModelForm):
 class CrearResidenteForm(forms.ModelForm):
     class Meta:
         model = Residente
-        fields = ("rut","primer_nombre","segundo_nombre","apellido_paterno","apellido_materno","edad","alergias","telefono_emergencias","funcionario","familiar")
+        fields = ("rut","primer_nombre","segundo_nombre","apellido_paterno","apellido_materno","fecha_nacimiento","alergias","telefono_emergencias","funcionario","familiar")
         labels = {
             "rut": "RUT",
             "primer_nombre": "Primer nombre",
             "segundo_nombre": "Segundo nombre",
             "apellido_paterno": "Apellido paterno",
             "apellido_materno": "Apellido materno",
-            "edad": "Edad",
+            "fecha_nacimiento": "Fecha de nacimiento",
             "alergias": "Alergias",
             "telefono_emergencias": "Teléfono de emergencias",
             "funcionario": "Funcionario",
             "familiar": "Familiar"
         }
         
+        widgets = {
+            'fecha_nacimiento': forms.DateInput(format='%Y-%m-%d', attrs={
+                'class': 'form-control',
+                'type': 'date',
+            }),
+        }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         funcionarios = Funcionario.objects.filter(is_active=True)

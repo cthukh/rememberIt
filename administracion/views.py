@@ -8,12 +8,12 @@ from funcionarios.models import Funcionario
 @login_required
 def inicio_admin(request):
     user = request.user
-    if user.is_superuser == True and user.is_active == True:
+    if user.is_superuser == True or user.rol_id==1 and user.is_active == True:
         funcionarios = Funcionario.objects.all()
         return render(request,  'inicio_admin.html', {'funcionarios':funcionarios})
 
     elif user.is_superuser == False or user.is_active == False:
-        return redirect("home")
+        return redirect("funcionarios:funcionario")
 
 
 # ----------------------------------- funcionarios ----------------------------------- 
@@ -35,12 +35,12 @@ def crear_funcionario(request):
         return render(request,"crear_funcionario.html", {"form":form})
 
     elif user.is_superuser == False or user.is_active == False:
-        return redirect("home")
+        return redirect("funcionarios:funcionario")
 
 
 @login_required
 def modificar_funcionario(request, uuid):
-    if user.is_superuser == True and user.is_active == True:
+    if request.user.is_superuser == True or request.user.rol_id == 1 and request.user.is_active == True:
         user = get_object_or_404(Funcionario, uuid=uuid)
         form = ActualizarFuncionarioForm(request.POST, instance=user)
 
@@ -55,8 +55,8 @@ def modificar_funcionario(request, uuid):
 
         return render(request, "perfil_funcionario.html", {"datUsu": user, "form": form})
 
-    elif user.is_superuser == False or user.is_active == False:
-        return redirect("home")
+    elif request.user.is_superuser == False or request.user.is_active == False:
+        return redirect("funcionarios:perfil", uuid=request.user.uuid)
 
 
 @login_required
@@ -80,7 +80,7 @@ def cambiar_estado_funcionario(request, uuid):
 @login_required
 def crear_residente(request):
     user = request.user
-    if user.is_superuser == True and user.is_active == True:
+    if user.is_superuser == True or user.rol_id == 1 and user.is_active == True:
         if request.method == 'POST':
             form = CrearResidenteForm(request.POST)
             if form.is_valid():
@@ -95,4 +95,4 @@ def crear_residente(request):
         return render(request, 'crear_residente.html', {'form': form})
 
     elif user.is_superuser == False or user.is_active == False:
-        return redirect("home")
+        return redirect("funcionarios:funcionario")

@@ -13,6 +13,13 @@ class ActualizarResidenteForm(forms.ModelForm):
             "funcionario": "Funcionario",
             "familiar": "Familiar"
         }
+
+        widgets = {
+            'fecha_nacimiento': forms.DateInput(format='%Y-%m-%d', attrs={
+                'class': 'form-control',
+                'type': 'date',
+            }),
+        }
         
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -25,8 +32,8 @@ class ActualizarResidenteForm(forms.ModelForm):
             funcionarios |= Funcionario.objects.filter(pk=self.instance.funcionario_id)
         self.fields["funcionario"].queryset = funcionarios
 
+        
         for name, field in self.fields.items():
             field.widget.attrs.setdefault(
                 "class", "form-select" if name == "rol" else "form-control"
             )
-        

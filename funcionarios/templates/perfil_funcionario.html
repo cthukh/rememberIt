@@ -4,7 +4,7 @@
 {% block title %}Mi perfil | RememberIt{% endblock %}
 
 {% block extra_css %}
-    <link href="{% static 'inicio.css' %}" rel="stylesheet">
+    <link href="{% static 'perfil_funcionario.css' %}" rel="stylesheet">
 {% endblock %}
 
 {% block nav_links %}
@@ -12,18 +12,18 @@
     <a class="nav-link" href="{% url 'residentes:inicio_residentes' %}">
         Residentes
     </a>
-    {% if request.user.is_superuser == True and request.user.is_active == True %}
+    {% if request.user.is_superuser == True or request.user.rol_id == 1 and request.user.is_active == True %}
         <a class="nav-link icon-link icon-link-hover" href="{% url 'administracion:inicio_admin' %}">
             Administración
         </a>
     {% endif %}
     {% if uuid == request.user.uuid %}
         <a class="nav-link disabled" href="#">
-            Mi perfil 
+            Mi perfil
         </a>
     {% else %}
         <a class="nav-link" href="{% url 'funcionarios:perfil' uuid=request.user.uuid %}">
-            Mi perfil 
+            Mi perfil
         </a>
     {% endif %}
     <a class="nav-link" href="{% url 'funcionarios:cerrar_sesion' %}">Cerrar sesión</a>
@@ -35,115 +35,84 @@
 
 
 {% block content %}
-    <section class="welcome-heading" aria-labelledby="profile-title">
-        <h1 id="profile-title">Mi perfil</h1>
-        <p>Información personal y datos de contacto.</p>
+    <!-- Cabecera -->
+    <section class="pf-hero rounded-4 shadow-sm p-4 p-md-5 mb-4 d-flex flex-column flex-sm-row align-items-center gap-4 text-center text-sm-start"
+             aria-labelledby="profile-title">
+        <span class="pf-avatar rounded-circle d-flex align-items-center justify-content-center" aria-hidden="true">
+            {{ user.first_name|first|upper|default:"R" }}{{ user.last_name|first|upper }}
+        </span>
+        <div>
+            <h1 id="profile-title" class="h2 fw-bold mb-1 text-capitalize text-white">{{ user.first_name }} {{ user.last_name }}</h1>
+            <p class="mb-3 opacity-75">{{ user.email|default:"Sin correo registrado" }}</p>
+            <div class="d-flex flex-wrap justify-content-center justify-content-sm-start gap-2">
+                <span class="badge rounded-pill px-3 py-2">{{ user.rol.nombre|default:"Sin rol asignado" }}</span>
+                <span class="badge rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
+                    <span class="pf-dot rounded-circle d-inline-block {% if not user.is_active %}off{% endif %}"></span>
+                    {% if user.is_active %}Cuenta activa{% else %}Cuenta desactivada{% endif %}
+                </span>
+            </div>
+        </div>
     </section>
 
-    <div class="row g-4 dashboard-grid">
+    <!-- Datos personales, contacto y rol (unificado) -->
+    <section class="pf-card card rounded-4 shadow-sm" aria-labelledby="personal-title">
+        <div class="card-body p-4 p-md-5">
+            <h2 id="personal-title" class="h5 fw-bold mb-1">Datos personales y contacto</h2>
 
-        <!--! inicio modi -->
-        <div class="col-lg-7 d-none">
-            <aside class="account-panel h-100" aria-labelledby="account-title">
-                <div class="account-panel-heading d-flex justify-content-between">
-                    <span class="account-avatar" aria-hidden="true">{{ datUsu.first_name|first|upper|default:"R" }}</span>
-                    <div class="d-block flex-row-reverse align-items-center justify-content-between">
-                        <p class="section-label">
-                            
-                        </p>
+            {% if request.user.is_superuser == True or request.user.rol_id == 1 and request.user.is_active == True %}
+                <p class="pf-sub small mb-4">Modifica los datos de este funcionario.</p>
 
-                        <h2 id="account-title">Datos de la cuenta</h2>
-                    </div>
-                </div>
-                <dl class="account-details">
-                    <div>
-                        <dt>Nombre</dt>
-                        <dd>{{ datUsu.full_name|default:request.user.rut }}</dd>
-                    </div>
-                    <div>
-                        <dt>RUT</dt>
-                        <dd>{{ datUsu.rut }}</dd>
-                    </div>
-                    <div>
-                        <dt>Correo</dt>
-                        <dd>{{ datUsu.email|default:"Sin correo registrado" }}</dd>
-                    </div>
-                    <div>
-                        <dt>Rol</dt>
-                        <dd>{{ datUsu.rol|default:"Sin asignar" }}</dd>
-                    </div>
-                </dl>
-            </aside>
-        </div>
-        <!--! fin modi -->
-
-        <div class="col-lg-7">
-            <section class="welcome-panel h-100" aria-labelledby="personal-title">
-                <p class="section-label">Información personal</p>
-                <h2 id="personal-title">Datos personales</h2>
-                <dl class="account-details">
-                    <div>
-                        <dd> {{ user.id }} </dd>
-                    </div>
-                    <div>
-                        <dd> {{ user.first_name }} </dd>
-                    </div>
-                    <div>
-                        <dd> {{ user.last_name }} </dd>
-                    </div>
-                    <div>
-                        
-                        <dd> {{ user.rut }} </dd>
-                    </div>
-                    <div>
-                        <dd> {{ user.uuid }} </dd>
-                    </div>
-                    <div>
-                        <dd> {{ user.rol.nombre }} </dd>
-                    </div>
-                </dl>
-            </section>
-        </div>
-
-        <div class="col-lg-5">
-            <aside class="account-panel h-100" aria-labelledby="contact-title">
-                <div class="account-panel-heading">
-                    <span class="account-avatar" aria-hidden="true">👤</span>
-                    <div>
-                        <p class="section-label">Cuenta</p>
-                        <h2 id="contact-title">Contacto y rol</h2>
-                    </div>
-                </div>
-                <dl class="account-details">
-                    <div>
-                        <dt>Correo electrónico</dt>
-                        <dd> {{ user.email }} </dd>
-                    </div>
-                </dl>
-                <form class="profile-form" method="post" action="{% url 'administracion:modificar_funcionario' uuid=user.uuid %}">
+                <form class="pf-form" method="post" action="{% url 'administracion:modificar_funcionario' uuid=user.uuid %}">
                     {% csrf_token %}
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% for error in field.errors %}
-                                <div class="text-danger small mt-1">{{ error }}</div>
-                            {% endfor %}
-                        </div>
-                    {% endfor %}
-                    {% if request.user.is_superuser == True and request.user.is_active == True %}
-                        <button class="btn btn-success" type="submit">Guardar cambios</button>
-                    {% endif %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
+                        {% if request.user.uuid != user.uuid %}
+                            <button class="btn btn-outline-danger px-4 fw-semibold" type="submit"
+                                    formaction="{% url 'administracion:cambiar_estado_funcionario' uuid=user.uuid %}"
+                                    formnovalidate>
+                                {% if user.is_active %}Desactivar funcionario{% else %}Activar funcionario{% endif %}
+                            </button>
+                        {% endif %}
+                        <button class="btn btn-remember px-4 fw-semibold" type="submit">Guardar cambios</button>
+                    </div>
                 </form>
-                {% if request.user.is_superuser and request.user.is_active and request.user.uuid != user.uuid %}
-                    <form method="post" action="{% url 'administracion:cambiar_estado_funcionario' uuid=user.uuid %}">
-                        {% csrf_token %}
-                        <button class="btn btn-outline-danger mt-3" type="submit">
-                            {% if user.is_active %}Desactivar funcionario{% else %}Activar funcionario{% endif %}
-                        </button>
-                    </form>
-                {% endif %}
-            </aside>
+            {% else %}
+                <p class="pf-sub small mb-4">Información registrada en tu cuenta. Si necesitas corregir algo, pídeselo a un administrador.</p>
+
+                <dl class="pf-data row g-3 mb-0">
+                    <div class="col-md-6">
+                        <dt>RUT</dt>
+                        <dd class="pf-field">{{ user.rut }}</dd>
+                    </div>
+                    <div class="col-md-6">
+                        <dt>Rol</dt>
+                        <dd class="pf-field">{{ user.rol.nombre|default:"Sin asignar" }}</dd>
+                    </div>
+                    <div class="col-md-6">
+                        <dt>Nombre</dt>
+                        <dd class="pf-field">{{ user.first_name }}</dd>
+                    </div>
+                    <div class="col-md-6">
+                        <dt>Apellido</dt>
+                        <dd class="pf-field">{{ user.last_name }}</dd>
+                    </div>
+                    <div class="col-12">
+                        <dt>Correo electrónico</dt>
+                        <dd class="pf-field">{{ user.email|default:"Sin correo registrado" }}</dd>
+                    </div>
+                </dl>
+            {% endif %}
         </div>
-    </div>
+    </section>
 {% endblock %}

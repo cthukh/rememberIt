@@ -1,0 +1,52 @@
+.pf-hero {
+    color: #fff;
+    background: linear-gradient(135deg, var(--ink), var(--principal-logo));
+}
+.pf-avatar {
+    width: 5rem;
+    height: 5rem;
+    flex: none;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--principal-logo);
+    background: var(--background-active);
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, .22);
+}
+.pf-hero .badge {
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .3);
+    font-weight: 600;
+}
+.pf-dot { width: .55rem; height: .55rem; background: #b7e4c0; }
+.pf-dot.off { background: #f0a3a3; }
+
+.pf-card { background: var(--paper); border: 1px solid var(--color-border); }
+.pf-card h2 { color: var(--ink); }
+.pf-sub { color: var(--primary); }
+
+.pf-form .form-label,
+.pf-data dt { font-size: .88rem; font-weight: 600; color: var(--ink); }
+.pf-data dd { margin: 0; color: var(--primary); }
+.pf-data .pf-field {
+    padding: .7rem .9rem;
+    border-radius: .7rem;
+    background: var(--background-active);
+    border: 1px solid var(--line);
+}
+.pf-form .form-control:focus,
+.pf-form .form-select:focus {
+    border-color: var(--hover-links);
+    box-shadow: 0 0 0 .22rem rgba(114, 129, 86, .25);
+}
+
+.btn-remember {
+    color: #fff;
+    background: var(--color-button);
+    border-color: var(--color-button);
+}
+.btn-remember:hover,
+.btn-remember:focus-visible {
+    color: #fff;
+    background: var(--color-button-hover);
+    border-color: var(--color-button-hover);
+}

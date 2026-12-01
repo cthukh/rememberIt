@@ -11,7 +11,7 @@ class Residente(models.Model):
     apellido_paterno = models.CharField(max_length=50)
     apellido_materno = models.CharField(max_length=50, blank=True, null=True)
     
-    edad = models.PositiveIntegerField()
+    fecha_nacimiento = models.DateField(verbose_name="Fecha de nacimiento", blank=True, null=True)
     alergias = models.CharField(max_length=255, blank=True, null=True)
     telefono_emergencias = models.CharField(max_length=15, blank=True, null=True)
     

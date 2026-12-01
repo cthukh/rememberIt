@@ -12,7 +12,7 @@ class ResidenteAdmin(admin.ModelAdmin):
         'segundo_nombre',
         'apellido_paterno',
         'apellido_materno',
-        'edad',
+        'fecha_nacimiento',
         'alergias',
         'telefono_emergencias',
         'funcionario',
