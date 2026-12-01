@@ -135,6 +135,14 @@
                         <button class="btn btn-success" type="submit">Guardar cambios</button>
                     {% endif %}
                 </form>
+                {% if request.user.is_superuser and request.user.is_active and request.user.uuid != user.uuid %}
+                    <form method="post" action="{% url 'administracion:cambiar_estado_funcionario' uuid=user.uuid %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger mt-3" type="submit">
+                            {% if user.is_active %}Desactivar funcionario{% else %}Activar funcionario{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
             </aside>
         </div>
     </div>

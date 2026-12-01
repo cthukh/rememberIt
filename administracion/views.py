@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from .forms import CrearFuncionarioForm, CrearResidenteForm, ActualizarFuncionarioForm
 from funcionarios.models import Funcionario
 
@@ -56,6 +57,24 @@ def modificar_funcionario(request, uuid):
 
     elif user.is_superuser == False or user.is_active == False:
         return redirect("home")
+
+
+@login_required
+@require_POST
+def cambiar_estado_funcionario(request, uuid):
+    if not request.user.is_superuser or not request.user.is_active:
+        return redirect("funcionarios:funcionario")
+
+    funcionario = get_object_or_404(Funcionario, uuid=uuid)
+    if funcionario == request.user:
+        messages.error(request, "No puedes cambiar el estado de tu propia cuenta.")
+    else:
+        funcionario.is_active = not funcionario.is_active
+        funcionario.save(update_fields=["is_active"])
+        estado = "activado" if funcionario.is_active else "desactivado"
+        messages.success(request, f"El funcionario fue {estado} correctamente.")
+
+    return redirect("funcionarios:perfil", uuid=uuid)
 
 # ----------------------------------- residentes -----------------------------------
 @login_required
