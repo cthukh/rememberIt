@@ -1,9 +1,11 @@
 from django.contrib import admin
 from .models import Residente
+from administracion.forms import CrearResidenteForm
 
 # Register your models here.
 @admin.register(Residente)
 class ResidenteAdmin(admin.ModelAdmin):
+    form = CrearResidenteForm
     list_display = (
         'rut',
         'primer_nombre',

@@ -70,8 +70,12 @@ class CrearResidenteForm(forms.ModelForm):
         }
         
     def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            for name, field in self.fields.items():
-                field.widget.attrs.setdefault(
-                    "class", "form-select" if name == "rol" else "form-control"
-                )
+        super().__init__(*args, **kwargs)
+        funcionarios = Funcionario.objects.filter(is_active=True)
+        if self.instance.funcionario_id and not self.instance.funcionario.is_active:
+            funcionarios |= Funcionario.objects.filter(pk=self.instance.funcionario_id)
+        self.fields["funcionario"].queryset = funcionarios
+        for name, field in self.fields.items():
+            field.widget.attrs.setdefault(
+                "class", "form-select" if name == "rol" else "form-control"
+            )

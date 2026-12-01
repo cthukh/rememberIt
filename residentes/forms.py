@@ -17,7 +17,13 @@ class ActualizarResidenteForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields["funcionario"].queryset = Funcionario.objects.filter(rol__nombre__in=["enf", "tec"])
+        funcionarios = Funcionario.objects.filter(
+            rol__nombre__in=["enf", "tec"],
+            is_active=True,
+        )
+        if self.instance.funcionario_id and not self.instance.funcionario.is_active:
+            funcionarios |= Funcionario.objects.filter(pk=self.instance.funcionario_id)
+        self.fields["funcionario"].queryset = funcionarios
 
         for name, field in self.fields.items():
             field.widget.attrs.setdefault(
