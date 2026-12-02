@@ -29,7 +29,7 @@ def crear_funcionario(request):
                 return redirect("administracion:inicio_admin")
             else:
                 messages.error(request, "¡Ocurrio un error al crear la cuenta!")
-                return redirect("administracion:inicio_admin")
+                return render(request,"crear_funcionario.html", {"form":form})
         else:
             form = CrearFuncionarioForm()
         return render(request,"crear_funcionario.html", {"form":form})
