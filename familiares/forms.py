@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 from .models import Familiar
+from core.validators import validar_rut
 
 class IniciarSesionFamiliar(forms.Form):
     rut = forms.CharField(
@@ -72,3 +73,8 @@ class RegistrarFamiliarForm(forms.ModelForm):
                 self.add_error('password', e)
 
         return cleaned
+
+    def clean_rut(self):
+        rut = self.cleaned_data['rut']
+        validar_rut(rut)
+        return rut

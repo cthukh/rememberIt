@@ -29,7 +29,7 @@ def crear_funcionario(request):
                 return redirect("administracion:inicio_admin")
             else:
                 messages.error(request, "¡Ocurrio un error al crear la cuenta!")
-                return redirect("administracion:inicio_admin")
+                return render(request,"crear_funcionario.html", {"form":form})
         else:
             form = CrearFuncionarioForm()
         return render(request,"crear_funcionario.html", {"form":form})
@@ -89,7 +89,7 @@ def crear_residente(request):
                 return redirect('residentes:inicio_residentes')
             else:
                 messages.error(request, "¡Ocurrio un error al crear la cuenta!")
-                return redirect('residentes:inicio_residentes')
+                return render(request, 'crear_residente.html', {'form': form})
         else:
             form = CrearResidenteForm()
         return render(request, 'crear_residente.html', {'form': form})
