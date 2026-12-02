@@ -25,9 +25,8 @@ class CrearFuncionarioForm(UserCreationForm):
 class ActualizarFuncionarioForm(forms.ModelForm):
     class Meta:
         model = Funcionario
-        fields = ("rut", "first_name", "last_name", "email", "phone_number", "rol")
+        fields = ("first_name", "last_name", "email", "phone_number", "rol")
         labels = {
-            "rut": "RUT",
             "first_name": "Nombre",
             "last_name": "Apellido",
             "email": "Correo electrónico",

@@ -43,7 +43,7 @@
         </span>
         <div>
             <h1 id="profile-title" class="h2 fw-bold mb-1 text-capitalize text-white">{{ user.first_name }} {{ user.last_name }}</h1>
-            <p class="mb-3 opacity-75">{{ user.email|default:"Sin correo registrado" }}</p>
+            <p class="mb-3 opacity-75">{{ user.rut }}</p>
             <div class="d-flex flex-wrap justify-content-center justify-content-sm-start gap-2">
                 <span class="badge rounded-pill px-3 py-2">{{ user.rol.nombre|default:"Sin rol asignado" }}</span>
                 <span class="badge rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2">
