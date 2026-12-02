@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Nuevo recordatorio{% endblock %}
+{% block title %}{% if editando %}Editar recordatorio{% else %}Nuevo recordatorio{% endif %}{% endblock %}
 
 {% block extra_css %}
    <link href="{% static 'registro.css' %}" rel="stylesheet">
@@ -12,8 +12,12 @@
         <section class="register-panel" aria-labelledby="register-title">
             <div class="brand-mark" aria-hidden="true">R</div>
             <p class="eyebrow">RememberIt · Gestión del hogar</p>
-            <h1 id="register-title">{% if editando %}Editar Recordatorio de{% else %}Crear recordatorio para <span>{{ residente.primer_nombre }} {{ residente.apellido_paterno }}</span>{% endif %} recordatorio</h1>
-            <p class="intro">Define qué hay que recordar y cuándo. Si es repetitivo, indica hasta qué fecha.</p>
+
+            <h1 id="register-title">
+                {% if editando %}Editar recordatorio de{% else %}Crear recordatorio para{% endif %}
+                <span>{{ residente.primer_nombre }} {{ residente.apellido_paterno }}</span>
+            </h1>
+            <p class="intro">Define qué hay que recordar y cuándo. Si es repetitivo, indica hasta qué fecha o márcalo como indefinido.</p>
 
             {% if messages %}
                 {% for message in messages %}
@@ -21,14 +25,97 @@
                 {% endfor %}
             {% endif %}
 
-            <form method="post" class="register-form"
+            <form method="post" class="register-form" novalidate
                   onsubmit="this.querySelector('button[type=submit]').disabled = true;">
                 {% csrf_token %}
-                {{ form.as_p }}
-                <button class="btn btn-success w-100" type="submit">{% if editando %}Guardar cambios{% else %}Crear{% endif %}</button>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <!-- Nombre -->
+                <div class="mb-3">
+                    <label for="{{ form.nombre.id_for_label }}" class="form-label">{{ form.nombre.label }}:</label>
+                    {{ form.nombre }}
+                    {% for error in form.nombre.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+
+                <!-- Descripción -->
+                <div class="mb-3">
+                    <label for="{{ form.descripcion.id_for_label }}" class="form-label">{{ form.descripcion.label }}:</label>
+                    {{ form.descripcion }}
+                    {% for error in form.descripcion.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+
+                <!-- Frecuencia -->
+                <div class="mb-3">
+                    <label for="{{ form.frecuencia.id_for_label }}" class="form-label">{{ form.frecuencia.label }}:</label>
+                    {{ form.frecuencia }}
+                    {% for error in form.frecuencia.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+
+                <!-- Fecha de inicio -->
+                <div class="mb-3">
+                    <label for="{{ form.fecha_inicio.id_for_label }}" class="form-label">{{ form.fecha_inicio.label }}:</label>
+                    {{ form.fecha_inicio }}
+                    {% for error in form.fecha_inicio.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+
+                <!-- Fecha de término (se oculta en "Una vez" o si es indefinido) -->
+                <div class="mb-3" id="grupo-fecha-fin">
+                    <label for="{{ form.fecha_fin.id_for_label }}" class="form-label">{{ form.fecha_fin.label }}:</label>
+                    {{ form.fecha_fin }}
+                    {% for error in form.fecha_fin.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+
+                <!-- Indefinido (se oculta en "Una vez") -->
+                <div class="mb-3 form-check" id="grupo-indefinido">
+                    {{ form.indefinido }}
+                    <label for="{{ form.indefinido.id_for_label }}" class="form-check-label">{{ form.indefinido.label }}</label>
+                    {% for error in form.indefinido.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+
+                <button class="btn btn-success w-100" type="submit">
+                    {% if editando %}Guardar cambios{% else %}Crear{% endif %}
+                </button>
                 <a href="{% url 'residentes:detalle_residente' residente.uuid %}"
                    class="btn btn-outline-secondary w-100 mt-2">Cancelar</a>
             </form>
         </section>
     </main>
+
+    <script>
+    (function () {
+        const frec = document.getElementById('{{ form.frecuencia.id_for_label }}');
+        const inicio = document.getElementById('{{ form.fecha_inicio.id_for_label }}');
+        const fin = document.getElementById('{{ form.fecha_fin.id_for_label }}');
+        const indef = document.getElementById('{{ form.indefinido.id_for_label }}');
+        const grupoFin = document.getElementById('grupo-fecha-fin');
+        const grupoIndef = document.getElementById('grupo-indefinido');
+
+        // El calendario no deja elegir días pasados (la validación real es la del servidor)
+        const ahora = new Date();
+        ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+        const hoy = ahora.toISOString().slice(0, 10) + 'T00:00';
+
+        // Al editar, no se fuerza el mínimo si el inicio ya quedó en el pasado
+        if (!inicio.value || inicio.value >= hoy) inicio.min = hoy;
+
+        function actualizar() {
+            const unaVez = frec.value === 'UNA';
+
+            if (unaVez) indef.checked = false;
+            if (unaVez || indef.checked) fin.value = '';
+
+            grupoIndef.hidden = unaVez;
+            grupoFin.hidden = unaVez || indef.checked;
+            fin.disabled = unaVez || indef.checked;   // los campos deshabilitados no viajan en el POST
+
+            fin.min = inicio.value || hoy;            // el término nunca antes del inicio
+        }
+
+        [frec, indef, inicio].forEach(el => el.addEventListener('change', actualizar));
+        actualizar();
+    })();
+    </script>
 {% endblock %}

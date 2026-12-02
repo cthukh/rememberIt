@@ -47,6 +47,7 @@ class FechaRecordatorio(models.Model):
     )
     fecha_hora = models.DateTimeField()
     cumplido = models.BooleanField(default=False, choices=ESTADO_CHOICES)
+    notificado = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["fecha_hora"]

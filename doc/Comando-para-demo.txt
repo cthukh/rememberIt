@@ -1,0 +1,5 @@
+
+HAY QUE EJECUTAR ESTE COMANDO DURANTE LA DEMOSTRACIÓN DE LA DEMO PARA QUE MANDE NOTIFICACIONES EL PROGRAMA
+
+
+while ($true) { python manage.py enviar_recordatorios; Start-Sleep 60 }

@@ -6,11 +6,20 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+
+
 from residentes.models import Residente
+from funcionarios.models import Funcionario
+
 from .forms import CrearRecordatorioForm
+
 from .models import FechaRecordatorio, Recordatorio
-from .utils import generar_fechas
-from django.contrib.auth.decorators import login_required
+
+from .utils import sincronizar_fechas, rellenar_indefinidos
+
+# Para mandar correos
+from django.core.mail import send_mail
+
 
 @login_required
 def crear_recordatorio(request, uuid):
@@ -22,15 +31,14 @@ def crear_recordatorio(request, uuid):
                 recordatorio = form.save(commit=False)
                 recordatorio.residente = residente
                 recordatorio.save()
-                FechaRecordatorio.objects.bulk_create([
-                    FechaRecordatorio(recordatorio=recordatorio, fecha_hora=f)
-                    for f in generar_fechas(recordatorio)
-                ])
+                sincronizar_fechas(recordatorio)
+            messages.success(request, "Recordatorio creado.")
             return redirect('residentes:detalle_residente', uuid=residente.uuid)
     else:
         form = CrearRecordatorioForm()
 
-    return render(request, 'crear_recordatorio.html', {'form': form,'residente': residente,})
+    return render(request, 'crear_recordatorio.html', {'form': form, 'residente': residente})
+
 
 @login_required
 @require_POST
@@ -46,17 +54,18 @@ def marcar_cumplido(request, fecha_id):
         fecha.save(update_fields=["cumplido"])
         messages.success(
             request,
-            f"{fecha.recordatorio.nombre} de las {fecha.fecha_hora:%H:%M} marcado como realizado."
+            f"{fecha.recordatorio.nombre} de las {timezone.localtime(fecha.fecha_hora):%H:%M} marcado como realizado."
         )
 
     return redirect("funcionarios:funcionario")
+
 
 @login_required
 def modi_recordatorio(request, uuid):
     recordatorio = get_object_or_404(
         Recordatorio,
         uuid=uuid,
-        residente__funcionario=request.user,   # solo SUS residentes
+        residente__funcionario=request.user, 
     )
 
     if request.method == 'POST':
@@ -65,22 +74,13 @@ def modi_recordatorio(request, uuid):
             with transaction.atomic():
                 recordatorio = form.save()
 
-                # Solo regenero fechas si cambió algo del horario
                 campos_horario = {'frecuencia', 'indefinido', 'fecha_inicio', 'fecha_fin'}
                 if campos_horario & set(form.changed_data):
                     ahora = timezone.now()
 
-                    # 1. borro solo las pendientes futuras (el historial se queda)
                     recordatorio.fechas.filter(cumplido=False, fecha_hora__gte=ahora).delete()
 
-                    # 2. genero las nuevas, saltando las que ya existen
-                    existentes = set(recordatorio.fechas.values_list('fecha_hora', flat=True))
-                    nuevas = [
-                        FechaRecordatorio(recordatorio=recordatorio, fecha_hora=f)
-                        for f in generar_fechas(recordatorio)
-                        if f >= ahora and f not in existentes
-                    ]
-                    FechaRecordatorio.objects.bulk_create(nuevas)
+                    sincronizar_fechas(recordatorio, desde=ahora)
 
             messages.success(request, "Recordatorio actualizado.")
             return redirect("funcionarios:funcionario")
@@ -107,15 +107,17 @@ def eliminar_recordatorio(request, uuid):
     messages.success(request, f"Recordatorio «{nombre}» eliminado.")
     return redirect("funcionarios:funcionario")
 
+
 @login_required
 def eventos_calendario(request, uuid):
     residente = get_object_or_404(Residente, uuid=uuid)
+
+    rellenar_indefinidos(residente)   # que los indefinidos nunca se queden sin fechas
 
     fechas = FechaRecordatorio.objects.filter(
         recordatorio__residente=residente
     ).select_related("recordatorio")
 
-    # FullCalendar manda start y end del mes que se está viendo
     inicio = parse_datetime(request.GET.get("start", ""))
     fin = parse_datetime(request.GET.get("end", ""))
     if inicio and fin:
@@ -131,3 +133,27 @@ def eventos_calendario(request, uuid):
         for f in fechas
     ]
     return JsonResponse(eventos, safe=False)
+
+def recordatorio_correo(recordatorio):
+    hoy = timezone.now()
+    
+    
+    recordatorio_hoy = Recordatorio.objects.filter(fecha_inicio=hoy)
+    
+    if recordatorio_hoy:
+
+        destinatario = Funcionario.objects.filter(rol__in=["tec","enf"], is_active=True)
+        
+        correos = [fu.email for fu in destinatario if fu.email]
+        
+        if not correos:
+            return
+        
+        send_mail(
+            subject=f"RememberIT",
+            message=(
+                f"El recordatorio {recordatorio.nombre} está proximo a realizarse.\n "
+                f"Recordatorio de residente: {recordatorio.residente.primer_nombre} {recordatorio.residente.apellido_paterno}.\n"
+                f"Enfermero asignado: {recordatorio.residente.funcionario.first_name}"
+            ),
+        )
