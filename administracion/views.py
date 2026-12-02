@@ -89,7 +89,7 @@ def crear_residente(request):
                 return redirect('residentes:inicio_residentes')
             else:
                 messages.error(request, "¡Ocurrio un error al crear la cuenta!")
-                return redirect('residentes:inicio_residentes')
+                return render(request, 'crear_residente.html', {'form': form})
         else:
             form = CrearResidenteForm()
         return render(request, 'crear_residente.html', {'form': form})
